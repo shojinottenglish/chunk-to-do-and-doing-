@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chunk Bridge - タイムトライアル</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            background-color: #e0f2fe;
+            overflow-x: hidden;
+            touch-action: manipulation; /* スマホでのダブルタップズーム防止 */
+        }
+        .bridge-bg {
+            background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 40%, #0284c7 100%);
+            min-height: 100vh;
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pulse-fast {
+            animation: pulseFast 0.8s ease-in-out infinite;
+        }
+        @keyframes pulseFast {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); color: #ef4444; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const rawText = `
+STEP 04: 不定詞と動名詞 Infinitives and Gerunds
+Frames for This Chapter
+ 
+FRAME 026: I’ve decided / to become / a lawyer.
+私は決心した / なることを / 弁護士に。
+ 
+FRAME 027: I’ve finished / cleaning / the room, / and I’m really hungry. / What’s / for dinner?
+私は終えた / 掃除することを / その部屋を、 / そして私は本当に空腹だ。 / 何がある？ / 夕食には。
+ 
+FRAME 028: Remember / to close / the door / before you leave.
+覚えておきなさい / 閉めることを / ドアを / あなたが出発する前に。
+ 
+FRAME 029: I want / you / to learn / English / to communicate / with the world.
+私は望む / あなたに / 学ぶことを / 英語を / コミュニケーションをとるために / 世界と。
+ 
+FRAME 030: Mary saw / a police officer / enter / the room.
+メアリーは見た / 警察官が / 入るのを / その部屋に。
+ 
+FRAME 031: Don’t let / the students / enter / this room.
+させてはいけない / 生徒たちに / 入るのを / この部屋に。
+ 
+EXERCISE A
+01: I’ve decided / to stay / here. / I’m tired.
+私は決心した / とどまることを / ここに。 / 私は疲れている。
+ 
+02: Father promised / to take / his son / to the zoo / on Sunday.
+父は約束した / 連れて行くことを / 彼の息子を / 動物園へ / 日曜日に。
+ 
+03: The doctor has advised / me / not to eat / eggs / anymore, / so I’ve stopped / buying / them.
+医者は忠告した / 私に / 食べないように / 卵を / これ以上は、 / だから私はやめた / 買うのを / それらを。
+ 
+04: Have you finished / writing / your essay?
+あなたは終えましたか / 書くことを / あなたの作文を？
+ 
+05: I can’t afford / to buy / a new car.
+私には余裕がない / 買う / 新しい車を。
+ 
+06: You had better avoid / saying / anything / to embarrass / your parents.
+あなたは避けた方がよい / 言うことを / 何かを / 困らせるような / あなたの両親を。
+ 
+07: You ought to think / about giving up / smoking. / It’s bad / for your health.
+あなたは考えるべきだ / あきらめる（やめる）ことについて / 喫煙を。 / それは悪い / あなたの健康にとって。
+ 
+08: Have you ever considered / working / in Canada?
+あなたはこれまでに考えたことがありますか / 働くことについて / カナダで？
+ 
+09: After a lot of problems / she managed / to learn / to drive / a car.
+多くの問題のあと / 彼女はどうにか〜した / 学んだ / 運転することを / 車を。
+ 
+10: I will never forget / visiting / Paris / last year. / It was the best holiday / I’ve ever had.
+私は決して忘れないだろう / 訪れたことを / パリを / 昨年に。 / それは最高の休日だった / 私がこれまでに経験した。
+ 
+11: This story never fails / to impress / the audience.
+この物語は決して失敗しない / 感動させることを / 観客を。
+ 
+12: Please remember / to stop / by his office / before you go / home.
+どうか覚えておいてください / 立ち寄ることを / 彼のオフィスに / あなたが行く前に / 家に。
+ 
+13: I remember / visiting / Manhattan / on business / as a young journalist.
+私は覚えている / 訪れたことを / マンハッタンを / 仕事で / 若いジャーナリストとして。
+ 
+14: Don’t forget / to make / an appointment / before you go / to see / the dentist.
+忘れないでください / 作る（予約する）ことを / 予約を / あなたが行く前に / 診てもらいに / 歯医者に。
+ 
+15: We tried / knocking / on the door / several times, / but there was / no answer.
+私たちは試みた / ノックすることを / ドアを / 数回、 / しかし〜があった / ゼロの返事が。
+ 
+16: His grandfather wants / him / to study / to become / an engineer.
+彼の祖父は望んでいる / 彼に / 勉強することを / なるために / エンジニアに。
+ 
+17: The doctor advised / her / to take / a complete rest.
+医者は忠告した / 彼女に / とるように / 完全な休息を。
+ 
+18: We all tried / to persuade / her / to dance.
+私たちは皆試みた / 説得することを / 彼女が / 踊るように。
+ 
+19: Several people saw / him / take / the bag.
+数人の人々が見た / 彼が / 取るのを / そのカバンを。
+ 
+20: I know / the song / very well / because I often heard / my father / sing / it.
+私は知っている / その歌を / とてもよく / 私はしばしば聞いたので / 私の父が / 歌うのを / それを。
+ 
+21: My mother wouldn’t let / me / eat / more than one ice cream / a day.
+私の母はどうしても許さなかった / 私が / 食べるのを / 1つ以上のアイスクリームを / 1日に。
+ 
+22: The ending / of the movie / was so touching / that it made / everyone / cry.
+その結末は / その映画の / とても感動的だった / その結果それはさせた / 全員を / 泣くように。
+ 
+23: I don’t know / how I can get / my children / to do / their homework.
+私は知らない / どのように私がさせることができるか / 私の子供たちに / するように / 彼らの宿題を。
+ 
+24: Because my mother was sick / in bed, / she had / me / wash / the dishes / after dinner.
+私の母は病気だったので / 寝て（ベッドに）、 / 彼女はさせた / 私に / 洗うように / 皿を / 夕食後に。
+ 
+EXERCISE B
+01: If you are the kind of person / who suffers / from stress, / you should consider / taking / more time / to relax.
+あなたがそのような種類の人なら / 苦しむ / ストレスから、 / あなたは考えるべきだ / とることを / もっと多くの時間を / リラックスするために。
+ 
+02: Sometimes students avoid / looking / at the teacher / if they don’t know / the answer.
+時々生徒たちは避ける / 見ることを / 先生を / 彼らが知らないなら / その答えを。
+ 
+03: Computers allow / engineers / to test / dozens of options / without producing / expensive models.
+コンピューターは許す / エンジニアが / テストすることを / 何十もの選択肢を / 作り出すことなしに / 高価な模型を。
+ 
+04: Although we are concerned / with the problem / of energy sources, / we must not fail / to recognize / the need / for environmental protection.
+私たちは関心があるけれども / その問題に / エネルギー資源の、 / 私たちは失敗してはならない（必ず〜しなければならない） / 認識することを / その必要性を / 環境保護のための。
+ 
+05: I remember / sitting / at the kitchen table / in our Kuala Lumpur home / when I was eight, / watching / my mother / fix / dinner.
+私は覚えている / 座ったことを / キッチンのテーブルに / 私たちのクアラルンプールの家で / 私が8歳だった時、 / 見ながら / 私の母が / 準備するのを / 夕食を。
+ 
+EXERCISE C
+01: Don’t forget / to come back / before it gets / dark.
+忘れてはいけない / 戻ってくることを / それが〜になる前に / 暗く。
+ 
+02: Do you want / me / to drive / you / to the station?
+あなたは望みますか / 私に / 運転する（車で送る）ことを / あなたを / 駅へ？
+ 
+03: Medical advancements have enabled / people / to live / longer.
+医学の進歩は可能にした / 人々が / 生きることを / より長く。
+ 
+04: Susan’s words caused / Peter / to change / his mind.
+スーザンの言葉は引き起こした / ピーターが / 変えることを / 彼の心を。
+ 
+05: The teacher made / the students / introduce / themselves / to get to know / each other / in the first class.
+先生はさせた / 生徒たちに / 紹介するように / 彼ら自身を / 知り合うために / お互いに / 最初の授業で。
+ 
+ 
+STEP 05: 不定詞 Infinitives
+Frames for This Chapter
+ 
+FRAME 032: It is natural / for babies / to cry / when they are hungry.
+次のことは当然だ / 赤ちゃんにとって / 泣くことは / 彼らが空腹な時に。
+ 
+FRAME 033: Jack had found / it / hard / to talk / to Beth.
+ジャックはわかっていた / 次のことを / 難しいと / 話すことが / ベスに。
+ 
+FRAME 034: I have / nothing / to write with. / Will you lend / me / your pencil?
+私は持っている / ゼロのものを / それを使って書くための（書くものを）。 / 貸してくれませんか / 私に / あなたの鉛筆を？
+ 
+FRAME 035: Caesar entered / the town / only to find / that the enemy had fled / already.
+カエサルは入った / その町に / しかし結局見つけただけだった / 敵が逃げ去っていたことを / すでに。
+ 
+FRAME 036: It is very kind / of you / to give / me / a ride / to the station.
+次のことはとても親切だ / あなたの / 与えるとは / 私に / 乗せること（車に乗せること）を / 駅まで。
+ 
+FRAME 037: Through this program / we hope / to persuade / school children / not to try / smoking / or drugs.
+このプログラムを通じて / 私たちは望む / 説得することを / 学童たちに / 試みないように / 喫煙 / または薬物を。
+ 
+FRAME 038: My father has just got / home / from Italy. / He seems / to have enjoyed / his trip / very much.
+私の父はちょうど着いたところだ / 家に / イタリアから。 / 彼は〜のように思われる / 楽しんだ / 彼の旅行を / とても。
+ 
+FRAME 039: Mr. Thompson was rich enough / to buy / such an expensive car.
+トンプソン氏は十分に裕福だった / 買うために / そのような高価な車を。
+ 
+FRAME 040: The trouble / with you / is that you do not know / how to manage / your time.
+その問題は / あなたに関する / あなたが知らないということだ / どのように管理するかを / あなたの時間を。
+ 
+FRAME 041: Strange / to say, / I didn’t really enjoy / the musical.
+奇妙なことに / 言うのは（奇妙な話だが）、 / 私はあまり楽しめなかった / そのミュージカルを。
+ 
+EXERCISE A
+01: It is difficult / to pass / the English exam.
+次のことは難しい / 合格することは / 英語の試験に。
+ 
+02: The young woman had / no one / to talk with / about her future.
+その若い女性は持っていた / ゼロの人を / 一緒に話すための / 彼女の未来について。
+ 
+03: Susan opened / the box, / only to find / it / empty.
+スーザンは開けた / その箱を、 / しかし結局わかっただけだった / それが / 空だと。
+ 
+04: His grandfather lived / to be ninety-two / and was the head / of the company / for many years.
+彼の祖父は生きた / そして92歳になった / そしてトップ（社長）だった / その会社の / 長年にわたり。
+ 
+05: It was careless / of him / to forget / to lock / the door.
+次のことは不注意だった / 彼の / 忘れるとは / 鍵をかけることを / ドアに。
+ 
+06: My friends were warned / not to climb / the mountain / in such bad weather.
+私の友人たちは警告された / 登らないように / その山に / そのような悪天候の中で。
+ 
+07: Half of the houses / on the island / are said / to have been damaged / by the typhoon.
+家の半分が / その島にある / 言われている / 被害を受けたと / 台風によって。
+ 
+08: The boy turned on / his father’s computer, / though he had been told / not to.
+その少年は電源を入れた / 彼の父のコンピューターの、 / 彼は言われていたけれども / そうしないようにと。
+ 
+09: The textbook is easy enough / for a college student / to read.
+その教科書は十分に易しい / 大学生にとって / 読むのに。
+ 
+10: Mr. Smith doesn’t know / how to use / a computer / and is afraid / to touch / one.
+スミス氏は知らない / どのように使うかを / コンピューターを / そして恐れている / 触ることを / それに。
+ 
+11: I can’t decide / whether to go / to Australia / or New Zealand.
+私は決められない / 行くべきかどうかを / オーストラリアへ / またはニュージーランドへ。
+ 
+12: To begin with, / let’s have / a look / at Chapter 5.
+まず始めに、 / 持ちましょう（見てみましょう） / 視線を / 第5章に。
+ 
+13: To tell / the truth, / I still haven’t finished / my homework.
+言うと / 真実を（実を言うと）、 / 私はまだ終えていない / 私の宿題を。
+ 
+14: “I heard / you were invited / to the President’s party.” / “Yes. / I was surprised / at how easy the President was / to talk to.”
+「私は聞いた / あなたが招待されたと / 社長のパーティーに。」 / 「はい。 / 私は驚いた / どれほど社長が気さくか（簡単か）に / 話しかけるのが。」
+ 
+15: The river is dangerous / to swim in / in July.
+その川は危険だ / 中で泳ぐのは / 7月に。
+ 
+16: She went / to France / in order to study / French.
+彼女は行った / フランスへ / 勉強するために / フランス語を。
+ 
+17: The girl was so kind / as to take / me / to the station.
+その少女はとても親切だった / 連れて行ってくれるほど / 私を / 駅まで。
+ 
+18: The problem was too difficult / for him / to solve.
+その問題は難しすぎた / 彼にとって / 解決するには。
+ 
+19: We talked / quietly / so as not to disturb / him / in his study.
+私たちは話した / 静かに / 邪魔しないように / 彼を / 彼の書斎で。
+ 
+EXERCISE B
+01: An experiment is now under way / in Hokkaido / to test / the effects / of using / snow / to keep / food / fresh / for a long period. / Crops are believed / to increase / their sweetness / when preserved / in snow.
+ある実験が現在進行中だ / 北海道で / テストするための / 効果を / 使うことの / 雪を / 保つために / 食べ物を / 新鮮に / 長期間。 / 農作物は信じられている / 増すと考えられている / それらの甘みを / 保存された時に / 雪の中で。
+ 
+02: It is up to the organizers / of the concert / to decide / whether or not to give / profits / from the concert / to victims / of the recent flood.
+次のことは主催者次第だ / そのコンサートの / 決めることは / 与えるかどうかを / 利益を / そのコンサートからの / 犠牲者たちに / 最近の洪水の。
+ 
+03: It is clear / to me / that John is experienced enough / to be given / more responsibility / for product development.
+次のことは明らかだ / 私にとって / ジョンが十分に経験豊富だということは / 与えられるのに / より多くの責任を / 製品開発のための。
+ 
+EXERCISE C
+01: At first, / I found / it / difficult / to get used / to my new life.
+最初は、 / 私はわかった / 次のことを / 難しいと / 慣れることが / 私の新しい生活に。
+ 
+02: This house is large enough / for us / to live in.
+この家は十分に大きい / 私たちにとって / 中に住むのに。
+ 
+03: I went / to Mr. Ford’s office / only to find / that he had left.
+私は行った / フォード氏のオフィスに / しかし結局わかっただけだった / 彼がすでに出発していたことを。
+ 
+04: I listened / to Professor Smith / carefully / so as not to miss / a single word.
+私は耳を傾けた / スミス教授に / 注意深く / 逃さないように / たった一つの単語も。
+ 
+05: I had / no opportunity / to discuss / it / with her.
+私は持っていた / ゼロの機会を / 話し合うための / それを / 彼女と。
+ 
+06: Mr. Miller thought / it / important / for his son / to study / English.
+ミラー氏は思った / 次のことを / 重要だと / 彼の息子にとって / 勉強することが / 英語を。
+ 
+07: He arrived / early / at the ticket office / only to be told / that all the tickets / for the show / had already been sold out.
+彼は到着した / 早く / チケット売り場に / しかし結局言われただけだった / すべてのチケットが / そのショーのための / すでに売り切れてしまっていたと。
+ 
+08: The police haven’t found / any clues. / The thief seems / to have worn / gloves / in order not to leave / any fingerprints / when he broke in.
+警察は見つけていない / いかなる手がかりも。 / その泥棒は〜のようだ / 着用していた / 手袋を / 残さないために / いかなる指紋も / 彼が侵入した時に。
+ 
+STEP 06: 動名詞 Gerunds
+Frames for This Chapter
+ 
+FRAME 042: You should always remember / to brush / your teeth / after eating.
+あなたは常に覚えておくべきだ / 磨くことを / あなたの歯を / 食べたあとに。
+ 
+FRAME 043: My manager insists / on my attending / the meeting / in place of him.
+私のマネージャーは主張している / 私が出席することを / その会議に / 彼の代わりに。
+ 
+FRAME 044: I’m sorry / for not having answered / your email / sooner.
+私は申し訳なく思う / 返事をしなかったことを / あなたのEメールに / もっと早く。
+ 
+FRAME 045: She is not used / to writing / formal letters.
+彼女は慣れていない / 書くことに / 正式な手紙を。
+ 
+FRAME 046: She didn’t mean / to make / him / feel / like crying.
+彼女はつもりはなかった / させる / 彼に / 感じ / 泣きたいように。
+ 
+FRAME 047: It is no use / crying / over spilt milk.
+次のことはゼロの用（無駄）だ / 泣くことは / こぼれたミルクについて。
+ 
+FRAME 048: There is / no telling / what will happen / to us / tomorrow.
+〜がある / ゼロの言うことが / 何が起こるかを / 私たちに / 明日。
+ 
+FRAME 049: My father received / an email / saying / that Meg had succeeded / in finding / a new job.
+私の父は受け取った / Eメールを / 書いてある / メグが成功したと / 見つけることに / 新しい仕事を。
+ 
+FRAME 050: This bicycle needs / fixing.
+この自転車は必要とする / 修理されることを。
+ 
+EXERCISE A
+01: Ken obtained / a driver’s license / before entering / the university.
+ケンは手に入れた / 運転免許を / 入学する前に / その大学に。
+ 
+02: His doctor insists / on his resting / for a few days.
+彼の医者は主張している / 彼が休むことを / 数日間。
+ 
+03: “Mother, / this summer / I want / to travel / abroad / alone.” / “What? / I can’t agree / to your traveling / alone.”
+「お母さん、 / この夏 / 私は望む / 旅行することを / 海外へ / 一人で。」 / 「何ですって？ / 私は同意できない / あなたが旅行することに / 一人で。」
+ 
+04: Some people showed up / at the wedding party / without being invited.
+何人かの人々が現れた / その結婚パーティーに / 招待されることなしに。
+ 
+05: He repents / of having neglected / his studies / in his school days.
+彼は後悔している / 怠ったことを / 彼の勉強を / 彼の学生時代に。
+ 
+06: I am used / to eating / the food / in the university cafeteria.
+私は慣れている / 食べることに / その食べ物を / 大学の食堂で。
+ 
+07: Though it’s very cold / tonight, / do you feel / like going out?
+とても寒いけれども / 今夜は、 / あなたは感じますか / 外出したいように？
+ 
+08: There is / no knowing / what will happen / in the near future.
+〜がある / ゼロの知ることが / 何が起こるかを / 近い将来に。
+ 
+09: It is no use / giving / her / any advice.
+次のことはゼロの用（無駄）だ / 与えることは / 彼女に / いかなるアドバイスも。
+ 
+10: My sister is looking forward / to going / abroad / after graduation.
+私の姉は楽しみに待っている / 行くことを / 海外へ / 卒業後に。
+ 
+11: When it comes / to jogging, / John is definitely the best / in his class.
+事になると / ジョギングすることに、 / ジョンは間違いなく最高だ / 彼のクラスで。
+ 
+12: After visiting / Los Angeles, / I plan / on staying / in San Francisco / for next month’s meeting.
+訪れたあとに / ロサンゼルスを、 / 私は計画している / 滞在することを / サンフランシスコに / 来月の会議のために。
+ 
+13: This printer needs / repairing. / It doesn’t work / at all.
+このプリンターは必要とする / 修理されることを。 / それは作動しない / 全く。
+ 
+14: I have / a strong objection / to being treated / like this.
+私は持っている / 強い反対を / 扱われることに対して / このように。
+ 
+EXERCISE B
+01: Nancy was so happy / that she felt / like singing / a song.
+ナンシーはとても幸せだった / その結果彼女は感じた / 歌いたいように / 歌を。
+ 
+02: The teacher criticized / her / for making / the same mistake / again and again.
+先生は批判した / 彼女を / 作った（犯した）ことに対して / 同じ間違いを / 何度も何度も。
+ 
+03: Mrs. Smith / in the administration / can be relied upon / when it comes / to handling / students’ problems / because she has / a lot of experience / as a counselor / at a boys’ high school.
+スミス夫人は / 管理部門にいる / 頼りにされることができる / 事になると / 対処することに / 生徒たちの問題に / 彼女は持っているので / 多くの経験を / カウンセラーとして / 男子高校での。
+ 
+EXERCISE C
+01: It is no use / trying / to persuade / him / to do / the work.
+次のことはゼロの用（無駄）だ / 試みることは / 説得することを / 彼を / するように / その仕事を。
+ 
+02: We thought / that there was / no denying / the fact.
+私たちは思った / 〜があると / ゼロの否定することが / その事実を。
+ 
+03: Your shirt needs / mending.
+あなたのシャツは必要とする / 修繕されることを。
+ 
+EXERCISE D
+01: He regrets / having been lazy / in his youth.
+彼は後悔している / 怠惰であったことを / 彼の若い頃に。
+ 
+02: What do you say / to taking / a walk / in the new park?
+あなたは何と言いますか（〜するのはどうですか） / 取ることに対して / 散歩を / その新しい公園で？
+ 
+03: A: How do you like / your new apartment? / B: Well, / I sometimes feel / lonely. / I’m still not used / to living / by myself.
+A: どのようにあなたは気に入っていますか / あなたの新しいアパートを？ / B: ええと、 / 私は時々感じる / 寂しく。 / 私はまだ慣れていない / 住むことに / 私一人で。
+ 
+04: Nuclear energy is a useful energy resource, / but there is / no denying / that it is always associated / with our fears.
+原子力は役に立つエネルギー資源だ、 / しかし〜がある / ゼロの否定することが / それが常に結びついているということは / 私たちの恐怖と。
+ 
+05: I don’t feel / like having / anything sweet / for breakfast.
+私は感じない / 持ちたい（食べたい）ように / 何か甘いものを / 朝食に。
+ 
+06: There is / no good reason / for paying / women / less than men / if they do / the same job.
+〜がある / ゼロの正当な理由が / 支払うための / 女性に / 男性よりも少なく / 彼女らがするなら / 同じ仕事を。
+ 
+07: Mike talked / about his sad experience. / Nobody / in the room / heard / his story / without being moved / to tears.
+マイクは話した / 彼の悲しい経験について。 / 誰も〜ない / その部屋の中の / 聞いた人は / 彼の話を / 動かされる（感動させられる）ことなしに / 涙へと。
+ 
+STEP 07: 分詞 Participles
+Frames for This Chapter
+ 
+FRAME 051: Some / of your lost items / were found / this morning.
+いくつか / あなたの失われた（なくした）品物の / 見つかった / 今朝。
+ 
+FRAME 052: The tall man / standing / near the door / is my father.
+その背の高い男性は / 立っている / ドアの近くに / 私の父だ。
+ 
+FRAME 053: Please remain / seated / for a couple of minutes.
+どうかとどまってください / 座らされた（座った）状態で / 2、3分の間。
+ 
+FRAME 054: I sometimes heard / my father / singing / a song / in the bathroom / late at night.
+私は時々聞いた / 私の父が / 歌っているのを / 歌を / お風呂場で / 夜遅くに。
+ 
+FRAME 055: She heard / her name / called / from behind.
+彼女は聞いた / 彼女の名前が / 呼ばれるのを / 後ろから。
+ 
+FRAME 056: Because the room was terribly noisy, / I couldn’t make / myself / heard.
+その部屋はひどく騒がしかったので、 / 私はさせることができなかった / 私自身を / 聞かれる状態に（私の声を聞かせることができなかった）。
+ 
+FRAME 057: Not knowing / what to say, / Naomi remained / silent.
+知らなかったので / 何を言うべきかを、 / ナオミはとどまった / 黙ったままで。
+ 
+FRAME 058: Seen / from the plane, / the islands were very pretty.
+見られると / 飛行機から、 / その島々はとてもかわいらしかった。
+ 
+FRAME 059: It being a fine day / yesterday, / I took / my son / fishing.
+それが（天気が）晴れた日だったので / 昨日、 / 私は連れて行った / 私の息子を / 釣りに。
+ 
+FRAME 060: Having heard / the joke / before, / I didn’t find / it / funny / the second time.
+聞いたことがあったので / そのジョークを / 以前に、 / 私は思わなかった / 次のことを / 面白いと / 2回目は。
+ 
+FRAME 061: We will come / tomorrow, / weather permitting.
+私たちは来るつもりだ / 明日、 / 天気が許せば。
+ 
+FRAME 062: The boss was standing / at the door / with her arms / folded.
+上司は立っていた / ドアのところで / 彼女の腕を〜した状態で / 折りたたまれた（組んだ）。
+ 
+EXERCISE A
+01: She didn’t check / if she had / a clean ironed shirt.
+彼女は確認しなかった / 彼女が持っているかどうかを / 清潔なアイロンをかけられたシャツを。
+ 
+02: The boy / injured / in the accident / was taken / to the hospital.
+その少年は / 傷つけられた（怪我をした） / その事故で / 連れて行かれた / 病院へ。
+ 
+03: The quality / of the sound / coming / from those speakers / shows / why they are so expensive.
+その質は / 音の / 来ている（出ている） / それらのスピーカーから / 示している / なぜそれらがとても高価かを。
+ 
+04: The colorful cell phones / sold / at the store / are popular / among young people.
+そのカラフルな携帯電話は / 売られている / その店で / 人気だ / 若者たちの間で。
+ 
+05: The poor baby elephant was found / separated / from its mother / in the eastern part / of Sri Lanka.
+そのかわいそうな赤ちゃんゾウは見つけられた / 引き離された状態で / その母親から / 東部で / スリランカの。
+ 
+06: Keep / the water / running / until it gets / hot.
+保ち続けなさい / 水を / 流れている状態で / それが〜になるまで / 熱く。
+ 
+07: I have heard / this song / sung / many times / on the radio.
+私は聞いたことがある / この歌が / 歌われるのを / 何度も / ラジオで。
+ 
+08: The background music was so loud / that I couldn’t make / myself / heard.
+背景の音楽がとても大きかった / その結果私はさせることができなかった / 私自身を / 聞かれる状態に（声が届かなかった）。
+ 
+09: Not knowing / which way to go, / I had / to guess.
+知らなかったので / どちらの道へ行くべきかを、 / 私は〜しなければならなかった / 推測する。
+ 
+10: It being Sunday, / the bank was closed.
+それが（状況が）日曜日だったので、 / 銀行は閉まっていた。
+ 
+11: There being / no further problems / to discuss, / we called off / the meeting.
+〜があった（〜だったので） / ゼロのこれ以上の問題が / 議論するための、 / 私たちは中止した / その会議を。
+ 
+12: Viewed / from this angle, / the doll looks / more attractive.
+見られると / この角度から、 / その人形は見える / より魅力的に。
+ 
+13: What is / the language / spoken / in that country?
+何ですか / その言語は / 話されている / あの国で？
+ 
+14: Bob listened / to my account / with his eyes / closed.
+ボブは耳を傾けた / 私の説明に / 彼の目を〜した状態で / 閉じられた。
+ 
+15: Ted’s family is going / to the lake / for a picnic / tomorrow, / weather permitting.
+テッドの家族は行く予定だ / 湖へ / ピクニックのために / 明日、 / 天気が許せば。
+ 
+16: Considering / his age, / he still has / a good memory.
+考慮すると / 彼の年齢を、 / 彼はまだ持っている / 良い記憶力を。
+ 
+17: It’s a shame / that none / of the people / applying / for the job / were accepted.
+次のことは残念だ / 誰も〜ないということは / 人々のうち / 応募している / その仕事に / 受け入れられた（採用された）。
+ 
+18: We don’t know / if we can proceed / with the project / yet. / We’ll keep / you / informed.
+私たちはわからない / 私たちが進めることができるかどうか / そのプロジェクトを / まだ。 / 私たちは保つだろう / あなたを / 知らせられた状態に。
+ 
+19: Having arrived / late / without an appointment, / I had / to wait / to see / the doctor.
+到着したので / 遅く / 予約なしで、 / 私は〜しなければならなかった / 待つ / 診てもらうために / 医者に。
+ 
+20: Judging / from what he says, / the situation is bad.
+判断すると / 彼が言うことから、 / その状況は悪い。
+ 
+21: Having understood / what their teacher said, / the students were satisfied.
+理解したので / 彼らの先生が言ったことを、 / 生徒たちは満足した。
+ 
+EXERCISE B
+01: I had / no difficulty / in making / myself / understood / in English / when I went / to America / last summer.
+私は持っていた / ゼロの困難を / することにおいて / 私自身を / 理解された状態に / 英語で / 私が行った時 / アメリカへ / 昨年の夏。
+ 
+02: The Osaka Expo / held / in 1970 / is usually seen / as marking / a shift / in the perception / of Japanese culture / abroad.
+大阪万博は / 開かれた / 1970年に / 通常見なされる / 特徴づけているものとして / 変化を / 認識における / 日本文化の / 海外での。
+ 
+03: Compared / with last year, / reported earnings / in the first quarter / of this year / increased / 30 percent, / despite rumors / to the contrary.
+比べられると / 昨年と、 / 報告された収益は / 第1四半期における / 今年の / 増加した / 30パーセント、 / 噂にもかかわらず / 反対の（そうではないという）。
+ 
+04: All things considered, / he was lucky enough / to get / it / at such a low price.
+すべての事が考慮されると、 / 彼は十分に幸運だった / 手に入れられるほど / それを / そのような低い価格で。
+ 
+05: Having been discovered / on a roadside / outside the city, / she was taken / to hospital / but died / soon afterwards.
+発見されたので / 道端で / その市の外の、 / 彼女は連れて行かれた / 病院へ / しかし死んだ / その後すぐに。
+ 
+06: Most children / aged / two through four / have / a period / when they are a bit afraid / of animals / without even being harmed / or seeing / anybody / hurt / by dogs, cats / or other animals.
+ほとんどの子供たちは / 年齢を重ねた（年齢が） / 2歳から4歳の / 持っている / 期間を / 彼らが少し恐れている時 / 動物を / 害されることすらなしに / または見ること（なしに） / 誰かが / 傷つけられるのを / 犬や猫によって / または他の動物によって。
+ 
+EXERCISE C
+01: Judging / from the look / of the sky, / it will rain / in the afternoon.
+判断すると / 様子から / 空の、 / 雨が降るだろう / 午後に。
+ 
+02: The child was found / sleeping / in a parked car / near the elementary school.
+その子供は見つけられた / 眠っている状態で / 駐車された車の中で / 小学校の近くの。
+ 
+03: I tried / in vain / to make / myself / heard / above the noise.
+私は試みた / 無駄に（試みたがだめだった） / させることを / 私自身を / 聞かれる状態に / その騒音を超えて。
+ 
+04: I remained / silent, / not knowing / what to say.
+私はとどまった / 黙ったまま、 / 知らなかったので / 何を言うべきか。
+ 
+05: That tall man / sitting / on the bench / under the tree / looks / familiar / to me.
+あの背の高い男性は / 座っている / ベンチに / 木の下の / 見える / 見覚えがあるように / 私にとって。
+ 
+06: She told / me / that she saw / him / playing / tennis.
+彼女は話した / 私に / 彼女が見たということを / 彼が / プレーしているのを / テニスを。
+ 
+07: I hiked / a couple of hours / from the mountaintop / down to the lodge. / I finally got / to the bus stop / following / another thirty minutes' walk.
+私はハイキングした / 数時間 / 山頂から / 下ってロッジまで。 / 私はついに着いた / バス停に / 続いたあとに / もう30分の歩行が。
+ 
+08: Let’s give / an award / to the best attraction / most voted for / by visitors.
+与えましょう / 賞を / 最高のアトラクションに / 最も投票された / 訪問者たちによって。
+ 
+09: She stood / looking / at the pretty flowers / in the garden.
+彼女は立っていた / 見ながら / かわいらしい花を / 庭の。
+`;
+
+        //        // テキストをパースしてSTEPごとのカテゴリー配列を生成する関数
+        function parseData(text) {
+            const lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
+            const categories = [];
+            let currentCategory = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                
+                // STEPから始まる行をカテゴリ区切りとする
+                if (line.startsWith('STEP ')) {
+                    currentCategory = {
+                        id: categories.length,
+                        title: line,
+                        questions: []
+                    };
+                    categories.push(currentCategory);
+                    continue;
+                }
+
+                // 英語行の条件: '/'を含み、かつ日本語文字を含まない
+                if (currentCategory && line.includes('/') && !/[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/.test(line)) {
+                    // ラベル（例: "FRAME 026:", "01:"）を削除
+                    let enLine = line.replace(/^(FRAME \d+:|\d+:|[A-Z]:)\s*/, '');
+                    const enChunks = enLine.split('/').map(s => s.trim()).filter(s => s !== '');
+                    
+                    // 次の行が日本語訳の行かチェック
+                    if (i + 1 < lines.length) {
+                        const nextLine = lines[i+1];
+                        if (nextLine.includes('/') && /[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/.test(nextLine)) {
+                            let jaLine = nextLine.replace(/^(FRAME \d+:|\d+:|[A-Z]:)\s*/, '');
+                            const jaChunks = jaLine.split('/').map(s => s.trim()).filter(s => s !== '');
+                            
+                            // チャンク数が一致していれば問題として追加
+                            if (enChunks.length === jaChunks.length && enChunks.length > 0) {
+                                currentCategory.questions.push({ en: enChunks, ja: jaChunks });
+                                i++; // 日本語行を消費してスキップ
+                            }
+                        }
+                    }
+                }
+            }
+            return categories;
+        }
+
+        function shuffle(array) {
+            const newArr = [...array];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        const { useState, useEffect } = React;
+
+        function App() {
+            // アプリケーション全体の状態
+            const [categories, setCategories] = useState([]);
+            const [gameState, setGameState] = useState('menu'); // 'menu', 'playing', 'result', 'gameover'
+            const [selectedCategory, setSelectedCategory] = useState(null);
+            
+            // ゲームプレイ関連の状態
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [currentStep, setCurrentStep] = useState(0);
+            const [deviation, setDeviation] = useState(0); // 初期偏差値 0
+            const [lives, setLives] = useState(4); // ライフ管理
+            
+            // タイマー関連
+            const [timeLeft, setTimeLeft] = useState(30);
+            const [isTimeUp, setIsTimeUp] = useState(false);
+
+            // UI用状態
+            const [cardsEn, setCardsEn] = useState([]);
+            const [cardsJa, setCardsJa] = useState([]);
+            const [selectedEn, setSelectedEn] = useState(null);
+            const [selectedJa, setSelectedJa] = useState(null);
+            const [isError, setIsError] = useState(false);
+            const [isCompleted, setIsCompleted] = useState(false);
+
+            useEffect(() => {
+                const parsed = parseData(rawText);
+                setCategories(parsed);
+            }, []);
+
+            useEffect(() => {
+                let timer = null;
+                if (gameState === 'playing' && !isCompleted && !isTimeUp && timeLeft > 0) {
+                    timer = setInterval(() => {
+                        setTimeLeft(prev => {
+                            if (prev <= 1) {
+                                setIsTimeUp(true);
+                                setLives(l => l - 1); // タイムオーバーでライフ減少
+                                return 0;
+                            }
+                            return prev - 1;
+                        });
+                    }, 1000);
+                }
+                return () => {
+                    if (timer) clearInterval(timer);
+                };
+            }, [gameState, isCompleted, isTimeUp, timeLeft]);
+
+            useEffect(() => {
+                if (gameState === 'playing' && questions.length > 0 && questions[currentIndex]) {
+                    const q = questions[currentIndex];
+                    const enObj = q.en.map((text, i) => ({ id: `en_${i}`, text, correctIndex: i, used: false }));
+                    const jaObj = q.ja.map((text, i) => ({ id: `ja_${i}`, text, correctIndex: i, used: false }));
+                    
+                    setCardsEn(shuffle(enObj));
+                    setCardsJa(shuffle(jaObj));
+                    setCurrentStep(0);
+                    setSelectedEn(null);
+                    setSelectedJa(null);
+                    setIsCompleted(false);
+                    setIsTimeUp(false);
+                    setTimeLeft(30); // タイマーリセット
+                }
+            }, [currentIndex, questions, gameState]);
+
+            useEffect(() => {
+                if (selectedEn && selectedJa && !isTimeUp) {
+                    if (selectedEn.correctIndex === currentStep && selectedJa.correctIndex === currentStep) {
+                        // チャンク正解
+                        setCardsEn(prev => prev.map(c => c.id === selectedEn.id ? { ...c, used: true } : c));
+                        setCardsJa(prev => prev.map(c => c.id === selectedJa.id ? { ...c, used: true } : c));
+                        
+                        const nextStep = currentStep + 1;
+                        setCurrentStep(nextStep);
+                        setSelectedEn(null);
+                        setSelectedJa(null);
+                        
+                        // すべてのチャンクが揃ったか判定してクリア状態にする
+                        if (questions[currentIndex] && nextStep >= questions[currentIndex].en.length) {
+                            setIsCompleted(true);
+                            // 1問（1文）すべて完成で偏差値2アップ
+                            setDeviation(prev => prev + 2);
+                        }
+                    } else {
+                        // 不正解：画面を揺らして選択をリセットする
+                        setIsError(true);
+                        setTimeout(() => {
+                            setIsError(false);
+                            setSelectedEn(null);
+                            setSelectedJa(null);
+                        }, 500);
+                    }
+                }
+            }, [selectedEn, selectedJa, currentStep, currentIndex, questions, isTimeUp]);
+
+            const startGame = (category) => {
+                setSelectedCategory(category);
+                // ランダムな順序にシャッフルして出題
+                setQuestions(shuffle(category.questions));
+                setCurrentIndex(0);
+                setDeviation(0); // コース開始時は常に0に戻る
+                setLives(4); // ライフをリセット
+                setGameState('playing');
+            };
+
+            const handleNextQuestion = () => {
+                if (lives <= 0) {
+                    setGameState('gameover');
+                } else if (currentIndex + 1 >= questions.length) {
+                    setGameState('result');
+                } else {
+                    setCurrentIndex(prev => prev + 1);
+                }
+            };
+
+            const backToMenu = () => {
+                setGameState('menu');
+                setSelectedCategory(null);
+            };
+
+            if (gameState === 'menu') {
+                return (
+                    <div className="bridge-bg flex flex-col items-center justify-center min-h-screen p-4">
+                        <h1 className="text-4xl md:text-6xl font-extrabold text-white drop-shadow-lg mb-4 text-center">Chunk Bridge<br/><span className="text-2xl md:text-3xl text-sky-200">Time Trial ⏱️</span></h1>
+                        <p className="text-sky-100 mb-8 font-medium">学習するコースを選択してください</p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
+                            {categories.map(cat => (
+                                <button 
+                                    key={cat.id} 
+                                    onClick={() => startGame(cat)}
+                                    className="bg-white/95 hover:bg-white text-sky-900 py-8 px-6 rounded-3xl shadow-xl transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl border-b-4 border-sky-300 flex flex-col items-center text-center"
+                                >
+                                    <span className="text-2xl font-bold mb-2">{cat.title.split(':')[0]}</span>
+                                    <span className="text-base text-gray-600 font-medium">{cat.title.split(':').slice(1).join(':').trim()}</span>
+                                    <span className="mt-4 text-sm font-bold bg-sky-100 text-sky-600 px-4 py-1.5 rounded-full">
+                                        全 {cat.questions.length} 問
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'result') {
+                return (
+                    <div className="bridge-bg flex flex-col items-center justify-center min-h-screen p-4">
+                        <div className="bg-white/90 backdrop-blur rounded-3xl p-10 max-w-md w-full mx-auto shadow-2xl text-center pop-in border border-sky-200">
+                            <h2 className="text-3xl font-bold text-sky-800 mb-2">コースクリア！🎉</h2>
+                            <p className="text-gray-600 mb-6 font-medium">{selectedCategory.title}</p>
+                            
+                            <p className="text-sky-700 font-bold mb-1">あなたの最終偏差値</p>
+                            <div className="text-7xl font-black text-amber-500 drop-shadow-md mb-8">
+                                {deviation}
+                            </div>
+                            
+                            <button 
+                                onClick={backToMenu}
+                                className="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 px-8 rounded-full shadow-lg shadow-sky-500/30 transition transform hover:scale-105 active:scale-95"
+                            >
+                                メニューに戻る 🏠
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'gameover') {
+                return (
+                    <div className="bridge-bg flex flex-col items-center justify-center min-h-screen p-4">
+                        <div className="bg-white/90 backdrop-blur rounded-3xl p-10 max-w-md w-full mx-auto shadow-2xl text-center pop-in border border-red-200">
+                            <h2 className="text-3xl font-bold text-red-600 mb-2">Game Over... 💔</h2>
+                            <p className="text-gray-600 mb-6 font-medium">ライフがなくなりました</p>
+                            
+                            <p className="text-sky-700 font-bold mb-1">ここまでの偏差値</p>
+                            <div className="text-7xl font-black text-amber-500 drop-shadow-md mb-8">
+                                {deviation}
+                            </div>
+                            
+                            <button 
+                                onClick={backToMenu}
+                                className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 px-8 rounded-full shadow-lg shadow-red-500/30 transition transform hover:scale-105 active:scale-95"
+                            >
+                                メニューに戻る 🏠
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const q = questions[currentIndex];
+            if (!q) return null;
+            const progress = Math.round((currentIndex / questions.length) * 100);
+
+            return (
+                <div className="bridge-bg relative min-h-screen pb-20">
+                    {/* ヘッダー */}
+                    <header className="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-10 px-4 py-3 flex justify-between items-center border-b border-sky-100">
+                        <div className="flex-1">
+                            <h1 className="text-lg md:text-xl font-bold text-sky-800 hidden md:block">Chunk Bridge</h1>
+                            <div className="flex items-center gap-2 mt-1">
+                                <p className="text-xs text-sky-600 font-bold bg-sky-100 inline-block px-2 py-0.5 rounded-full">
+                                    Q.{currentIndex + 1} / {questions.length}
+                                </p>
+                                <p className="text-sm" aria-label={`残りライフ: ${lives}`}>
+                                    {Array.from({ length: 4 }).map((_, i) => (
+                                        <span key={i} className="drop-shadow-sm">{i < lives ? '❤️' : '🤍'}</span>
+                                    ))}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div className="flex-1 flex justify-center">
+                            <div className={`text-2xl md:text-3xl font-black font-mono transition-colors duration-300 ${timeLeft <= 5 ? 'text-red-500 pulse-fast' : 'text-sky-800'}`}>
+                                00:{timeLeft.toString().padStart(2, '0')}
+                            </div>
+                        </div>
+
+                        <div className="flex-1 text-right">
+                            <p className="text-sm font-bold text-amber-500 bg-amber-50 inline-block px-3 py-1 rounded-full border border-amber-200">
+                                偏差値: <span className="text-lg">{deviation}</span>
+                            </p>
+                            <div className="w-full h-1.5 bg-gray-200 rounded-full mt-2 overflow-hidden">
+                                <div className="h-full bg-sky-400 transition-all duration-300" style={{width: `${progress}%`}}></div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-4xl mx-auto p-4 mt-2">
+                        
+                        {/* 橋のエリア（解答スロット） */}
+                        <div className="bg-white/60 backdrop-blur rounded-2xl p-6 shadow-xl border border-white/80 min-h-[160px] mb-6 relative overflow-hidden">
+                            
+                            {/* タイムアップ時の背景赤み演出 */}
+                            {isTimeUp && !isCompleted && (
+                                <div className="absolute inset-0 bg-red-500/10 z-0"></div>
+                            )}
+
+                            <h2 className="text-sm text-sky-800 font-bold mb-4 flex items-center relative z-10">
+                                <span className="bg-sky-500 text-white rounded-full w-5 h-5 inline-flex items-center justify-center mr-2 text-xs">!</span>
+                                ペアを選んで橋を架けよう
+                            </h2>
+                            
+                            <div className={`flex flex-wrap gap-2 md:gap-3 justify-center relative z-10 ${isError ? 'shake' : ''}`}>
+                                {q.en.map((_, i) => {
+                                    if (i < currentStep) {
+                                        // 完成したブロック
+                                        return (
+                                            <div key={i} className="pop-in flex flex-col min-w-[100px] md:min-w-[120px] bg-amber-50 border-b-4 border-amber-500 rounded-xl overflow-hidden shadow-md">
+                                                <div className="bg-amber-100/80 px-3 py-2 text-sm font-bold text-amber-900 border-b border-amber-200 text-center">
+                                                    {q.en[i]}
+                                                </div>
+                                                <div className="px-3 py-2 text-xs font-medium text-amber-800 text-center">
+                                                    {q.ja[i]}
+                                                </div>
+                                            </div>
+                                        );
+                                    } else if (i === currentStep) {
+                                        // 現在のターゲット枠
+                                        return (
+                                            <div key={i} className={`flex flex-col min-w-[100px] md:min-w-[120px] bg-white/50 border-2 border-dashed ${isTimeUp ? 'border-red-400' : 'border-sky-400 animate-pulse'} rounded-xl overflow-hidden`}>
+                                                <div className="h-8 md:h-10 border-b border-dashed border-gray-300/50"></div>
+                                                <div className="h-8 md:h-10"></div>
+                                            </div>
+                                        );
+                                    } else {
+                                        // 未来の枠
+                                        return (
+                                            <div key={i} className="flex flex-col min-w-[100px] md:min-w-[120px] bg-white/20 border-2 border-dashed border-gray-300 rounded-xl overflow-hidden opacity-40">
+                                                <div className="h-8 md:h-10 border-b border-dashed border-gray-300/50"></div>
+                                                <div className="h-8 md:h-10"></div>
+                                            </div>
+                                        );
+                                    }
+                                })}
+                            </div>
+
+                            {/* クリア時のアクション */}
+                            {isCompleted && !isTimeUp && (
+                                <div className="mt-8 text-center pop-in bg-white p-6 rounded-2xl shadow-xl border border-green-200 relative z-10">
+                                    <h3 className="text-2xl font-black text-green-500 mb-2">Excellent! 🎉</h3>
+                                    <p className="text-gray-700 mb-6 font-medium">{q.ja.join('')}</p>
+                                    <button 
+                                        onClick={handleNextQuestion}
+                                        className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full shadow-lg shadow-green-500/30 transition transform hover:scale-105 active:scale-95"
+                                    >
+                                        次のステージへ ➡️
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* タイムアップ時のアクション */}
+                            {isTimeUp && !isCompleted && (
+                                <div className="mt-8 text-center pop-in bg-white p-6 rounded-2xl shadow-xl border border-red-200 relative z-10">
+                                    <h3 className="text-2xl font-black text-red-500 mb-1">Time Up! ⏰</h3>
+                                    <p className="text-red-500 font-bold text-sm mb-3">ライフ -1</p>
+                                    <p className="text-gray-500 mb-3 text-sm font-medium">正解は以下の通りでした</p>
+                                    <div className="bg-gray-50 rounded-lg p-3 mb-6 inline-block text-left border border-gray-100">
+                                        <p className="text-base font-bold text-sky-800 mb-1">{q.en.join(' ')}</p>
+                                        <p className="text-sm text-gray-600">{q.ja.join('')}</p>
+                                    </div>
+                                    <br/>
+                                    <button 
+                                        onClick={handleNextQuestion}
+                                        className="bg-gray-800 hover:bg-black text-white font-bold py-3 px-10 rounded-full shadow-lg transition transform hover:scale-105 active:scale-95"
+                                    >
+                                        {lives <= 0 ? '終了する 💀' : '次へ進む ➡️'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* 選択肢エリア */}
+                        {(!isCompleted && !isTimeUp) && (
+                            <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+                                {/* 英語カード */}
+                                <div className="bg-white/90 backdrop-blur rounded-2xl p-4 md:p-5 shadow-lg border-t-4 border-sky-400">
+                                    <h3 className="text-sm font-bold text-sky-800 mb-3 flex items-center">
+                                        <span className="bg-sky-100 text-sky-700 rounded w-5 h-5 flex items-center justify-center mr-2 text-xs">1</span> 英語ブロック
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {cardsEn.map(c => {
+                                            if(c.used) return null;
+                                            const isSelected = selectedEn?.id === c.id;
+                                            return (
+                                                <button 
+                                                    key={c.id}
+                                                    onClick={() => setSelectedEn(isSelected ? null : c)}
+                                                    className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm border-2 ${
+                                                        isSelected 
+                                                        ? 'bg-sky-500 text-white border-sky-500 shadow-sky-500/40 translate-y-1' 
+                                                        : 'bg-white text-sky-900 border-sky-100 hover:border-sky-300 hover:bg-sky-50 active:bg-sky-100'
+                                                    }`}
+                                                >
+                                                    {c.text}
+                                                </button>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* 日本語カード */}
+                                <div className="bg-white/90 backdrop-blur rounded-2xl p-4 md:p-5 shadow-lg border-t-4 border-orange-400">
+                                    <h3 className="text-sm font-bold text-orange-800 mb-3 flex items-center">
+                                        <span className="bg-orange-100 text-orange-700 rounded w-5 h-5 flex items-center justify-center mr-2 text-xs">2</span> 日本語訳ブロック
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {cardsJa.map(c => {
+                                            if(c.used) return null;
+                                            const isSelected = selectedJa?.id === c.id;
+                                            return (
+                                                <button 
+                                                    key={c.id}
+                                                    onClick={() => setSelectedJa(isSelected ? null : c)}
+                                                    className={`px-4 py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all duration-200 shadow-sm border-2 ${
+                                                        isSelected 
+                                                        ? 'bg-orange-500 text-white border-orange-500 shadow-orange-500/40 translate-y-1' 
+                                                        : 'bg-white text-orange-900 border-orange-100 hover:border-orange-300 hover:bg-orange-50 active:bg-orange-100'
+                                                    }`}
+                                                >
+                                                    {c.text}
+                                                </button>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
